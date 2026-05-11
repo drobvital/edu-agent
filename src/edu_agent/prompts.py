@@ -22,7 +22,7 @@ class BaseRolePrompt(BasePrompt):
     pass 
 
 class BaseContextPrompt(BasePrompt):
-    solution: str | None = None
+    pass
 
 class TutorFullAnswerPrompt(BaseTemplatePrompt):
     __file_path__ = "prompts/templates/tutor_full_answer.jinja"
@@ -41,19 +41,16 @@ class HistoryTutorPrompt(BaseRolePrompt):
 class FormulaSolutionPrompt(BaseContextPrompt):
     __file_path__ = "prompts/context/formula_solution.jinja"
 
-def render_system_instructions(role: RoleType, template: TemplateType, solution: str | None = None) -> str:
+def render_system_instructions(role: RoleType, template: TemplateType) -> str:
     match role:
         case "math_tutor":
             role_instruction: str = MathTutorPrompt().render_prompt()
+            context_instructions: list[str] = [FormulaSolutionPrompt().render_prompt()]
         case "history_tutor":
             role_instruction: str = HistoryTutorPrompt().render_prompt()
-
-
+            context_instructions = []
         case _:
             raise ValueError(f"Unknown role: {role}")
-    context_instructions: list[str] = []
-    if solution:
-        context_instructions.append(FormulaSolutionPrompt(solution=solution).render_prompt())
     match template:
         case "tutor_full_answer":
             return TutorFullAnswerPrompt(
@@ -65,6 +62,5 @@ def render_system_instructions(role: RoleType, template: TemplateType, solution:
                 role_instruction=role_instruction,
                 context_instructions=context_instructions
             ).render_prompt()
-
         case _:
             raise ValueError(f"Unknown template: {template}")
