@@ -1,7 +1,7 @@
 from edu_agent.agent import EduAgent
 
 #Создаем агента
-agent = EduAgent(llm_key="ollama",role="math_tutor",template="tutor_quick_answer")
+agent = EduAgent(llm_key="api",role="math_tutor",template="tutor_quick_answer")
 
 PROMPTS = [
     "Посчитай 1+2*2",

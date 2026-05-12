@@ -3,6 +3,7 @@ from loguru import logger
 from langchain.agents import create_agent
 from langgraph.graph.state import CompiledStateGraph
 from langchain.messages import HumanMessage
+from langchain.agents.middleware import ModelCallLimitMiddleware, ModelRetryMiddleware
 
 from edu_agent.config import Config, RoleType,TemplateType
 from edu_agent.chat_model import load_chat_model
@@ -33,10 +34,18 @@ class EduAgent:
             system_prompt=instructions,
             debug=debug,
             tools=load_tools(role=role),
+            middleware=[
+                ModelRetryMiddleware(max_retries=2, initial_delay=1),
+                ModelCallLimitMiddleware(run_limit=4, exit_behavior="end"),
+            ],
         )
 
     def invoke(self, prompt: str) -> str:
         """Вызываем агента и извлекаем ответ из массива сообщений"""
+        #Ограничиваем длину запроса для экономии токенов
+        prompt = prompt.strip()[:4000]
+        #Формируем и передаем агенту сообщение
         response = self._agent.invoke(input={"messages": HumanMessage(prompt)})
+        #Извлекаем ответ из последнего сообщения
         return response['messages'][-1].content
         
